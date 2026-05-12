@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Type — MBTI 测试</title>
+  <meta name="theme-color" content="#f5f5f7" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: rgba(255,255,255,0.68);
+      --surface-strong: rgba(255,255,255,0.82);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(15, 23, 42, 0.08);
+      --blue: #0071e3;
+      --blue-2: #4ea1ff;
+      --purple: #8b7cff;
+      --shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.05);
+      --r-xl: 32px;
+      --r-lg: 24px;
+      --r-md: 18px;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(78,161,255,0.18), transparent 30%),
+        radial-gradient(circle at 90% 0%, rgba(139,124,255,0.14), transparent 28%),
+        linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 40%, #efeff3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0));
+    }
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: var(--shadow);
+    }
+    .nav {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      margin: 14px auto 24px;
+      width: min(var(--max), calc(100% - 32px));
+      border-radius: 999px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 10px 25px rgba(0,113,227,0.28);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .nav-meta { color: var(--muted); font-size: 13px; }
+    .hero { padding: 20px 0 26px; }
+    .hero-panel { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: stretch; }
+    .hero-copy, .hero-side { border-radius: var(--r-xl); }
+    .hero-copy { padding: 52px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--blue); font-weight: 700;
+      padding: 10px 14px; border-radius: 999px;
+      background: rgba(0,113,227,.08);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(44px, 7vw, 88px);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+      max-width: 780px;
+    }
+    .lead {
+      margin: 18px 0 28px;
+      font-size: clamp(16px, 2vw, 22px);
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      border: 0; border-radius: 999px; cursor: pointer; font-weight: 600;
+      padding: 14px 22px; font-size: 15px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { color: white; background: linear-gradient(135deg, var(--blue), #0a84ff); box-shadow: 0 16px 30px rgba(0,113,227,.22); }
+    .btn-secondary { color: var(--text); background: rgba(255,255,255,0.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.65); }
+    .hero-side { padding: 22px; position: relative; overflow: hidden; }
+    .blob {
+      position: absolute; inset: auto -30px -40px auto; width: 240px; height: 240px;
+      background: radial-gradient(circle at 30% 30%, rgba(78,161,255,0.42), rgba(139,124,255,0.12), transparent 72%);
+      filter: blur(8px); pointer-events: none;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat { padding: 18px; border-radius: 22px; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.74); box-shadow: var(--shadow-soft); }
+    .stat-num { font-size: 30px; font-weight: 700; letter-spacing: -0.04em; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .preview-card { margin-top: 14px; border-radius: 26px; padding: 22px; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(248,248,251,.68)); border: 1px solid rgba(255,255,255,.78); box-shadow: var(--shadow-soft); }
+    .preview-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .preview-card p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .chip { padding: 8px 12px; border-radius: 999px; font-size: 12px; color: #445; background: rgba(255,255,255,.76); border: 1px solid rgba(0,0,0,.05); }
+    .section { padding: 38px 0 84px; }
+    .section-head { margin-bottom: 24px; }
+    .section-head h2 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 54px); letter-spacing: -0.05em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; max-width: 860px; }
+    .app { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .sidebar, .stage { border-radius: var(--r-xl); }
+    .sidebar { padding: 22px; position: sticky; top: 90px; }
+    .stage { padding: 18px; min-height: 760px; }
+    .progress-line { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(0,0,0,.06); overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; transition: width .28s ease; background: linear-gradient(90deg, var(--blue-2), var(--blue)); }
+    .dim-grid { display: grid; gap: 12px; margin-top: 18px; }
+    .dim { padding: 14px; border-radius: 18px; background: rgba(255,255,255,.58); border: 1px solid rgba(255,255,255,.74); }
+    .dim strong { display: block; margin-bottom: 5px; font-size: 14px; }
+    .dim span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .sidebar-note { margin-top: 16px; padding: 14px; border-radius: 18px; background: rgba(0,113,227,.05); color: #446; font-size: 13px; line-height: 1.6; }
+    .screen { position: relative; min-height: 724px; overflow: hidden; border-radius: 28px; background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(248,248,252,.62)); border: 1px solid rgba(255,255,255,.8); box-shadow: var(--shadow); }
+    .screen-inner { padding: 34px; }
+    .hidden { display: none !important; }
+    .intro { display: grid; grid-template-columns: 1.08fr .92fr; gap: 18px; align-items: stretch; min-height: 656px; }
+    .intro-copy, .intro-visual { border-radius: 24px; }
+    .intro-copy { padding: 26px; background: rgba(255,255,255,.74); border: 1px solid rgba(255,255,255,.82); }
+    .intro-copy h3 { margin: 14px 0 12px; font-size: clamp(32px, 4vw, 52px); letter-spacing: -0.05em; line-height: 1.02; }
+    .intro-copy p { color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 560px; }
+    .intro-points { display: grid; gap: 12px; margin: 24px 0 30px; }
+    .point { padding: 14px 16px; border-radius: 20px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.82); box-shadow: var(--shadow-soft); }
+    .point strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .point span { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .intro-visual { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.76), rgba(243,244,250,.72)); border: 1px solid rgba(255,255,255,.82); display: flex; align-items: center; justify-content: center; min-height: 520px; }
+    .rings { position: relative; width: 360px; height: 360px; }
+    .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.65); box-shadow: inset 0 0 20px rgba(255,255,255,.4); }
+    .ring:nth-child(1) { transform: scale(.68); background: radial-gradient(circle, rgba(0,113,227,.18), transparent 68%); }
+    .ring:nth-child(2) { transform: scale(.84); }
+    .ring:nth-child(3) { transform: scale(1); }
+    .floating-card { position: absolute; width: 170px; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.82); box-shadow: var(--shadow-soft); backdrop-filter: blur(22px); }
+    .floating-card.small { width: 140px; }
+    .f1 { top: 52px; left: 38px; }
+    .f2 { right: 28px; top: 84px; }
+    .f3 { left: 62px; bottom: 52px; }
+    .f4 { right: 44px; bottom: 72px; }
+    .floating-card .mini { font-size: 12px; color: var(--muted); }
+    .floating-card .big { margin-top: 4px; font-size: 28px; font-weight: 700; letter-spacing: -0.04em; }
+    .quiz-panel { min-height: 656px; display: flex; flex-direction: column; justify-content: center; }
+    .question-tag { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); background: rgba(0,113,227,.08); padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .question-title { font-size: clamp(30px, 4vw, 48px); line-height: 1.15; letter-spacing: -0.05em; margin: 18px 0 24px; max-width: 900px; }
+    .options { display: grid; gap: 12px; }
+    .option { position: relative; border: 1px solid var(--line); background: rgba(255,255,255,.82); border-radius: 22px; padding: 18px 18px 18px 58px; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease; box-shadow: var(--shadow-soft); }
+    .option:hover { transform: translateY(-2px); border-color: rgba(0,113,227,.22); background: rgba(255,255,255,.92); box-shadow: 0 18px 34px rgba(15,23,42,.08); }
+    .option-index { position: absolute; left: 18px; top: 18px; width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--blue); background: rgba(0,113,227,.08); }
+    .option-title { font-size: 16px; font-weight: 600; }
+    .option-desc { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .quiz-footer { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+    .text-btn { border: 0; background: transparent; color: var(--blue); cursor: pointer; font-weight: 600; font-size: 14px; }
+    .result { min-height: 656px; }
+    .result-hero { display: grid; grid-template-columns: .95fr 1.05fr; gap: 18px; }
+    .result-left, .result-right { border-radius: 24px; background: rgba(255,255,255,.74); border: 1px solid rgba(255,255,255,.82); padding: 24px; }
+    .badge { display: inline-flex; padding: 8px 12px; border-radius: 999px; background: rgba(0,113,227,.08); color: var(--blue); font-size: 12px; font-weight: 700; }
+    .result-type { font-size: clamp(58px, 9vw, 96px); line-height: .95; letter-spacing: -0.08em; margin: 18px 0 10px; }
+    .result-name { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+    .result-desc { margin-top: 14px; color: var(--muted); font-size: 16px; line-height: 1.8; }
+    .result-right h4 { margin: 0 0 14px; font-size: 18px; }
+    .metric-list { display: grid; gap: 14px; }
+    .metric { display: grid; gap: 8px; }
+    .metric-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; font-size: 14px; }
+    .metric-head span:last-child { text-align: right; }
+    .metric-bar { height: 12px; background: rgba(0,0,0,.06); border-radius: 999px; overflow: hidden; }
+    .metric-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue-2), var(--purple)); }
+    .cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .mini-panel { border-radius: 24px; padding: 22px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.82); }
+    .mini-panel h4 { margin: 0 0 12px; font-size: 18px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { padding: 10px 12px; border-radius: 999px; background: rgba(255,255,255,.78); border: 1px solid rgba(0,0,0,.05); font-size: 13px; }
+    .insight { color: var(--muted); font-size: 15px; line-height: 1.75; }
+    @media (max-width: 1024px) {
+      .hero-panel, .app, .intro, .result-hero, .cards-2 { grid-template-columns: 1fr; }
+      .hero-copy { padding: 34px 24px; }
+      .screen-inner { padding: 20px; }
+      .sidebar { position: static; }
+      .screen { min-height: unset; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav glass">
+    <div class="brand-wrap">
+      <div class="logo"></div>
+      <div>
+        <div class="brand-title">Aura Type</div>
+        <div class="brand-sub">MBTI personality preview</div>
+      </div>
+    </div>
+    <div class="nav-meta">Interactive prototype · Apple-inspired</div>
+  </nav>
+
+  <div class="container">
+    <section class="hero">
+      <div class="hero-panel">
+        <div class="hero-copy glass">
+          <div class="eyebrow">一个更像产品官网的 MBTI 测试页</div>
+          <h1>测出你的 MBTI，顺便也把视觉质感做对。</h1>
+          <p class="lead">这不是传统那种密密麻麻的心理问卷。它更像一个品牌化产品体验：更安静的排版、更轻盈的交互、更像 Apple 官网的留白与玻璃感。你现在就可以直接点进去完整试玩。</p>
+          <div class="cta-row">
+            <button class="btn btn-primary" id="heroStart">立即开始测试</button>
+            <button class="btn btn-secondary" id="heroDemo">直接看示例结果</button>
+          </div>
+        </div>
+        <aside class="hero-side glass">
+          <div class="stats">
+            <div class="stat"><div class="stat-num">30</div><div class="stat-label">题目数量</div></div>
+            <div class="stat"><div class="stat-num">4</div><div class="stat-label">MBTI 维度</div></div>
+            <div class="stat"><div class="stat-num">5-7</div><div class="stat-label">完成时长</div></div>
+            <div class="stat"><div class="stat-num">100%</div><div class="stat-label">可交互预览</div></div>
+          </div>
+          <div class="preview-card">
+            <h3>这版已经是完整交互原型</h3>
+            <p>包含开始页、答题流程、进度、结果页与轻量判定算法。你现在看到的不再只是文字说明，而是一整个可点击、可演示、可继续打磨的网页版本。</p>
+            <div class="chips">
+              <span class="chip">Glass UI</span>
+              <span class="chip">Single Question Flow</span>
+              <span class="chip">Result Dashboard</span>
+              <span class="chip">Responsive Layout</span>
+            </div>
+          </div>
+          <div class="blob"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="section-head">
+        <h2>完整试玩版本</h2>
+        <p>下面这个区域就是实际可交互的页面。你可以从欢迎页开始答题，也可以一键跳到示例结果。后续如果你满意这个方向，我可以继续给它加动画、分享页、题库升级、品牌命名和部署版本。</p>
+      </div>
+
+      <div class="app">
+        <aside class="sidebar glass">
+          <div class="progress-line"><span>进度</span><span id="progressText">0 / 30</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="dim-grid">
+            <div class="dim"><strong>E / I</strong><span>你的能量更偏向外部世界，还是更偏向独处恢复。</span></div>
+            <div class="dim"><strong>S / N</strong><span>你更依赖现实细节，还是模式、联想与可能性。</span></div>
+            <div class="dim"><strong>T / F</strong><span>你在判断时更依赖逻辑，还是更重视感受与关系。</span></div>
+            <div class="dim"><strong>J / P</strong><span>你更偏爱结构、安排，还是更享受灵活和开放。</span></div>
+          </div>
+          <div class="sidebar-note">这版题库是轻量原型题库，足够做出演示和基础倾向判断。后面如果你想更“准”，我会继续重写题目与算法。</div>
+        </aside>
+
+        <div class="stage glass">
+          <div class="screen">
+            <div class="screen-inner">
+              <section class="intro" id="introScreen">
+                <div class="intro-copy">
+                  <span class="eyebrow" style="margin-bottom: 6px;">Welcome</span>
+                  <h3>你的性格，不必被做成一张冷冰冰的问卷。</h3>
+                  <p>我们把 MBTI 体验重新整理成更像产品演示页的形式：少一点压迫感，多一点节奏感。30 道题，几分钟完成，最后会给出四个维度的程度和一个人格倾向结果。</p>
+                  <div class="intro-points">
+                    <div class="point"><strong>轻量题量</strong><span>30 道题足够做出基础 MBTI 判断，不会做得太累。</span></div>
+                    <div class="point"><strong>视觉优先</strong><span>先把 Apple 感的留白、层次和玻璃感做出来。</span></div>
+                    <div class="point"><strong>可继续升级</strong><span>后面可以接入更专业的题库、结果说明与分享页。</span></div>
+                  </div>
+                  <div class="cta-row">
+                    <button class="btn btn-primary" id="startQuizBtn">开始测试</button>
+                    <button class="btn btn-secondary" id="demoResultBtn">先看示例结果</button>
+                  </div>
+                </div>
+                <div class="intro-visual">
+                  <div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+                  <div class="floating-card f1"><div class="mini">Type hint</div><div class="big">INTJ</div></div>
+                  <div class="floating-card small f2"><div class="mini">Questions</div><div class="big">30</div></div>
+                  <div class="floating-card small f3"><div class="mini">Finish in</div><div class="big">6m</div></div>
+                  <div class="floating-card f4"><div class="mini">Visual mood</div><div class="big">Clean</div></div>
+                </div>
+              </section>
+
+              <section class="quiz-panel hidden" id="quizScreen">
+                <div class="question-tag" id="questionTag">Question 1 · E / I</div>
+                <div class="question-title" id="questionTitle"></div>
+                <div class="options" id="options"></div>
+                <div class="quiz-footer">
+                  <span>单题专注式体验，比整页问卷更舒服。</span>
+                  <button class="text-btn" id="backToIntroBtn">回到欢迎页</button>
+                </div>
+              </section>
+
+              <section class="result hidden" id="resultScreen">
+                <div class="result-hero">
+                  <div class="result-left">
+                    <span class="badge">Your personality type</span>
+                    <div class="result-type" id="resultType">INTJ</div>
+                    <div class="result-name" id="resultName">Architect · 系统构建者</div>
+                    <div class="result-desc" id="resultDesc"></div>
+                    <div class="cta-row" style="margin-top: 24px;">
+                      <button class="btn btn-primary" id="restartBtn">重新测试</button>
+                    </div>
+                  </div>
+                  <div class="result-right">
+                    <h4>四个维度的倾向程度</h4>
+                    <div class="metric-list" id="metricList"></div>
+                  </div>
+                </div>
+                <div class="cards-2">
+                  <div class="mini-panel">
+                    <h4>你的关键词</h4>
+                    <div class="pill-list" id="traitPills"></div>
+                  </div>
+                  <div class="mini-panel">
+                    <h4>轻量人格描述</h4>
+                    <div class="insight" id="insightText"></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      { text: '参加完一场热闹的聚会后，你通常会感到：', axis: 'EI', positive: 'E', options: [['精力更充沛，还想继续社交', 2], ['开心但需要一点安静时间', 1], ['有点累，更想独处恢复', -1], ['明显耗电，只想一个人待着', -2]] },
+      { text: '当你认识新朋友时，你更容易：', axis: 'EI', positive: 'E', options: [['主动开场并带动气氛', 2], ['自然聊起来，不太费力', 1], ['先观察对方，再决定是否靠近', -1], ['除非必要，不太主动开启交流', -2]] },
+      { text: '周末没有安排时，你更期待：', axis: 'EI', positive: 'E', options: [['临时约人出去走走', 2], ['看看有没有有趣的人可见', 1], ['安心做自己的事', -1], ['完整独处，不被打扰', -2]] },
+      { text: '在团队讨论中，你通常：', axis: 'EI', positive: 'E', options: [['边想边说，靠交流形成观点', 2], ['愿意参与并及时表达', 1], ['想清楚再说', -1], ['更倾向少说、观察全局', -2]] },
+      { text: '你更信任哪种信息？', axis: 'SN', positive: 'N', options: [['未来可能性和趋势判断', 2], ['抽象模式与隐含联系', 1], ['具体事实与已知经验', -1], ['可验证的细节和现实证据', -2]] },
+      { text: '阅读一段内容时，你更容易注意到：', axis: 'SN', positive: 'N', options: [['它背后的意思和延展联想', 2], ['作者想表达的整体方向', 1], ['文中明确给出的信息', -1], ['细节是否准确、结构是否扎实', -2]] },
+      { text: '面对一个新项目，你通常先：', axis: 'SN', positive: 'N', options: [['想它未来能变成什么', 2], ['想一些新玩法和可能性', 1], ['确认实际条件和现状', -1], ['梳理现有资源与步骤', -2]] },
+      { text: '别人描述一件事时，你更感兴趣的是：', axis: 'SN', positive: 'N', options: [['这意味着什么、将通向哪里', 2], ['其中隐藏的模式', 1], ['到底发生了什么', -1], ['事情是如何一步步发生的', -2]] },
+      { text: '做决定时，你更看重：', axis: 'TF', positive: 'T', options: [['逻辑是否自洽', 2], ['原则是否一致', 1], ['对人的感受是否友好', -1], ['是否照顾到关系与氛围', -2]] },
+      { text: '当朋友来找你倾诉时，你更自然的反应是：', axis: 'TF', positive: 'T', options: [['先帮他分析问题和路径', 2], ['指出关键矛盾', 1], ['先共情，再慢慢回应', -1], ['优先安慰和照顾情绪', -2]] },
+      { text: '如果你是负责人，你更难接受团队成员：', axis: 'TF', positive: 'T', options: [['逻辑混乱、说不清原因', 2], ['标准不一致、判断随意', 1], ['表达太生硬、影响感受', -1], ['过于冷淡、忽视关系', -2]] },
+      { text: '你更欣赏什么样的人？', axis: 'TF', positive: 'T', options: [['清醒、理性、判断稳定', 2], ['客观、果断、讲原则', 1], ['温柔、体贴、善解人意', -1], ['真诚、有同理心、会照顾人', -2]] },
+      { text: '旅行前，你通常会：', axis: 'JP', positive: 'J', options: [['把路线、时间、餐厅都规划好', 2], ['至少有一个清晰框架', 1], ['先出发，边走边看', -1], ['尽量不设限，随机最好', -2]] },
+      { text: '当任务临近截止时，你通常：', axis: 'JP', positive: 'J', options: [['早早推进，避免失控', 2], ['会按计划完成', 1], ['最后阶段冲刺反而更有感觉', -1], ['越临近越容易即兴处理', -2]] },
+      { text: '你的桌面/文件夹更接近：', axis: 'JP', positive: 'J', options: [['分类清晰、命名统一', 2], ['整体有秩序，偶尔凌乱', 1], ['看起来乱，但我知道东西在哪', -1], ['比较随性，靠直觉找', -2]] },
+      { text: '面对突然变化的安排，你更常：', axis: 'JP', positive: 'J', options: [['希望尽快重新获得确定感', 2], ['先调整结构再继续', 1], ['觉得有点烦，但能顺势改', -1], ['挺享受变化带来的新鲜感', -2]] },
+      { text: '在陌生环境里，你更倾向：', axis: 'EI', positive: 'E', options: [['快速和人打成一片', 2], ['主动接触几个人试试看', 1], ['先熟悉环境再逐步靠近', -1], ['先独自适应，不急着互动', -2]] },
+      { text: '你对“灵感”的态度更像：', axis: 'SN', positive: 'N', options: [['它常常来自跳跃联想', 2], ['我喜欢从不同事物中找连接', 1], ['最好建立在具体经验之上', -1], ['没有事实基础的灵感不太可靠', -2]] },
+      { text: '开会时，你更容易被哪种表达打动？', axis: 'TF', positive: 'T', options: [['结构清楚、论证扎实', 2], ['结论明确、判断有依据', 1], ['考虑周全、让人舒服', -1], ['有温度、照顾各方感受', -2]] },
+      { text: '你对日程表的关系更像：', axis: 'JP', positive: 'J', options: [['没有它会不安', 2], ['有计划会更安心', 1], ['参考一下就好', -1], ['常常只是看看，不一定照做', -2]] },
+      { text: '当别人问你“最近怎么样”时，你更容易：', axis: 'EI', positive: 'E', options: [['顺势展开聊很多', 2], ['看心情，但通常能聊起来', 1], ['简短回答，保留更多给自己', -1], ['不太想展开私人状态', -2]] },
+      { text: '当你学习一个新概念时，你更希望先知道：', axis: 'SN', positive: 'N', options: [['它背后的框架和本质', 2], ['它跟其他概念的连接', 1], ['它具体怎么用', -1], ['它有哪些明确定义和案例', -2]] },
+      { text: '当你必须做一个不受欢迎的决定时，你更倾向：', axis: 'TF', positive: 'T', options: [['只要合理，就坚持执行', 2], ['尽量解释清楚理由', 1], ['会担心伤害别人感受', -1], ['会优先寻找更柔和的方式', -2]] },
+      { text: '面对长期计划，你更喜欢：', axis: 'JP', positive: 'J', options: [['清楚阶段目标和时间点', 2], ['大方向确定，再稳步推进', 1], ['保留很多调整空间', -1], ['先保持开放，顺着变化走', -2]] },
+      { text: '你在聊天中更像：', axis: 'EI', positive: 'E', options: [['自带话题和推进力', 2], ['容易接住和延展话题', 1], ['回应型选手', -1], ['更多是倾听和观察', -2]] },
+      { text: '你更认同哪种“聪明”？', axis: 'SN', positive: 'N', options: [['能看到别人没看到的可能性', 2], ['能抽象总结规律', 1], ['能把复杂事情落到实际', -1], ['能记住事实并准确执行', -2]] },
+      { text: '冲突发生时，你最先在意：', axis: 'TF', positive: 'T', options: [['问题到底出在哪', 2], ['责任边界是否清晰', 1], ['关系会不会受伤', -1], ['大家情绪有没有被照顾', -2]] },
+      { text: '你做事最舒服的状态是：', axis: 'JP', positive: 'J', options: [['节奏稳定、步骤清晰', 2], ['有秩序但不死板', 1], ['自由推进、临场调整', -1], ['没有预设，边玩边做', -2]] },
+      { text: '对你来说，“好的生活”更像：', axis: 'JP', positive: 'J', options: [['可控、稳定、逐步靠近目标', 2], ['大体有序，也留一点弹性', 1], ['不过度规划，保留呼吸感', -1], ['开放、自发、充满意外', -2]] },
+      { text: '别人通常觉得你：', axis: 'EI', positive: 'E', options: [['很有存在感', 2], ['比较好接近', 1], ['慢热但并不冷', -1], ['安静、有边界感', -2]] }
+    ];
+
+    const profiles = {
+      INTJ: { name: 'Architect · 系统构建者', desc: '你更偏向于先在脑中建立结构，再决定如何行动。你重视深度、独立、判断质量和长期感，不太喜欢无意义的噪音和无序。', traits: ['独立', '系统感', '长期主义', '判断克制'], insight: '这类人格通常不是靠高频表达来证明自己，而是靠清晰的结构、深度思考和稳定判断。你更像在安静地搭建一座内在秩序很强的建筑。' },
+      INFP: { name: 'Mediator · 理想感受者', desc: '你在意真实感、意义感和价值观的一致。相比机械高效，你更在意一件事是不是对的、是不是温柔、是不是值得投入。', traits: ['理想主义', '共情', '真实感', '审美敏感'], insight: '你往往不是没有判断，而是不愿意把世界过度粗暴地切分。你会先确认一件事是否值得，是否和自己真正认同的部分一致。' },
+      ENFP: { name: 'Campaigner · 灵感连接者', desc: '你容易被新鲜感、可能性和人与人的连接点亮。你喜欢打开空间、带动氛围，也常常能把抽象的想法变成有感染力的表达。', traits: ['热情', '想象力', '感染力', '开放'], insight: '你像一个会移动的火花源，擅长把情绪、创意和人与人之间的距离拉近。你更适合在有变化、有空间的环境中生长。' },
+      ENTP: { name: 'Debater · 边界探索者', desc: '你喜欢推演、挑战和寻找新路径。比起照着既定方式做事，你更享受拆解旧框架、发明新玩法的过程。', traits: ['机敏', '好奇', '辩证', '创造性'], insight: '你对“正确答案”没有天然崇拜，反而更愿意问一句：有没有别的可能？这种倾向让你在变化环境里非常有生命力。' },
+      ISFJ: { name: 'Protector · 温和守护者', desc: '你重视稳定、责任和对他人的照顾。你不一定高调，但通常值得信赖，也会把很多细小但重要的事情 quietly 做好。', traits: ['可靠', '耐心', '照顾他人', '稳定'], insight: '你身上有一种很稀缺的力量：不是强烈表达，而是持续在场。很多秩序和温度，是被你这样的人默默维护着。' },
+      INFJ: { name: 'Advocate · 洞察引导者', desc: '你习惯在情绪、意义与模式之间寻找深层联系。你通常安静，但并不浅；温和，但并不模糊。', traits: ['洞察', '理想感', '深度', '边界清晰'], insight: '你常常不满足于表面的热闹，而会下意识追问：这背后真正重要的是什么。你适合构建有灵魂、有方向感的东西。' },
+      ESTJ: { name: 'Executive · 秩序执行者', desc: '你习惯把复杂事情拆成能推进的步骤，并且希望事情能真正落地。你重视清晰、责任、效率与结果。', traits: ['执行力', '清晰', '务实', '组织感'], insight: '你更像把系统从混乱里拽出来的人。你不一定迷恋控制，但你知道没有结构，很多事情就无法真正前进。' }
+    };
+
+    let index = 0;
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+    const introScreen = document.getElementById('introScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const questionTag = document.getElementById('questionTag');
+    const questionTitle = document.getElementById('questionTitle');
+    const optionsEl = document.getElementById('options');
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+    const resultType = document.getElementById('resultType');
+    const resultName = document.getElementById('resultName');
+    const resultDesc = document.getElementById('resultDesc');
+    const metricList = document.getElementById('metricList');
+    const traitPills = document.getElementById('traitPills');
+    const insightText = document.getElementById('insightText');
+
+    function scrollToExperience() {
+      document.getElementById('experience').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showScreen(name) {
+      introScreen.classList.toggle('hidden', name !== 'intro');
+      quizScreen.classList.toggle('hidden', name !== 'quiz');
+      resultScreen.classList.toggle('hidden', name !== 'result');
+    }
+
+    function updateProgress() {
+      progressText.textContent = `${Math.min(index, questions.length)} / ${questions.length}`;
+      progressFill.style.width = `${(Math.min(index, questions.length) / questions.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      const q = questions[index];
+      updateProgress();
+      questionTag.textContent = `Question ${index + 1} · ${q.axis[0]} / ${q.axis[1]}`;
+      questionTitle.textContent = q.text;
+      optionsEl.innerHTML = '';
+      q.options.forEach(([title, weight], i) => {
+        const div = document.createElement('button');
+        div.className = 'option';
+        div.innerHTML = `<span class="option-index">${i + 1}</span><div class="option-title">${title}</div><div class="option-desc">点击以记录你的倾向</div>`;
+        div.onclick = () => selectOption(q, weight);
+        optionsEl.appendChild(div);
+      });
+    }
+
+    function selectOption(question, weight) {
+      const positive = question.positive;
+      const negative = question.axis.replace(positive, '');
+      if (weight > 0) scores[positive] += weight;
+      else scores[negative] += Math.abs(weight);
+      index += 1;
+      if (index >= questions.length) showResult();
+      else renderQuestion();
+    }
+
+    function ratio(a, b) {
+      const total = a + b || 1;
+      return Math.round((a / total) * 100);
+    }
+
+    function pickType() {
+      return `${scores.E >= scores.I ? 'E' : 'I'}${scores.S >= scores.N ? 'S' : 'N'}${scores.T >= scores.F ? 'T' : 'F'}${scores.J >= scores.P ? 'J' : 'P'}`;
+    }
+
+    function showResult(forceType) {
+      updateProgress();
+      const type = forceType || pickType();
+      const profile = profiles[type] || profiles.INTJ;
+      showScreen('result');
+      resultType.textContent = type;
+      resultName.textContent = profile.name;
+      resultDesc.textContent = profile.desc;
+      traitPills.innerHTML = profile.traits.map(t => `<span class="pill">${t}</span>`).join('');
+      insightText.textContent = profile.insight;
+
+      const metrics = [
+        ['外向 E', '内向 I', ratio(scores.E, scores.I)],
+        ['实感 S', '直觉 N', ratio(scores.S, scores.N)],
+        ['理性 T', '感受 F', ratio(scores.T, scores.F)],
+        ['判断 J', '感知 P', ratio(scores.J, scores.P)]
+      ];
+      metricList.innerHTML = metrics.map(([l, r, p]) => `
+        <div class="metric">
+          <div class="metric-head"><span>${l}</span><strong>${p}%</strong><span>${r}</span></div>
+          <div class="metric-bar"><span style="width:${p}%"></span></div>
+        </div>`).join('');
+    }
+
+    function resetQuiz() {
+      index = 0;
+      scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      updateProgress();
+      showScreen('intro');
+      scrollToExperience();
+    }
+
+    function startQuiz() {
+      index = 0;
+      scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      showScreen('quiz');
+      renderQuestion();
+      scrollToExperience();
+    }
+
+    function showDemo() {
+      scores = { E: 5, I: 13, S: 4, N: 16, T: 12, F: 6, J: 14, P: 5 };
+      index = questions.length;
+      showResult('INTJ');
+      scrollToExperience();
+    }
+
+    document.getElementById('heroStart').onclick = startQuiz;
+    document.getElementById('heroDemo').onclick = showDemo;
+    document.getElementById('startQuizBtn').onclick = startQuiz;
+    document.getElementById('demoResultBtn').onclick = showDemo;
+    document.getElementById('backToIntroBtn').onclick = resetQuiz;
+    document.getElementById('restartBtn').onclick = resetQuiz;
+
+    updateProgress();
+    showScreen('intro');
+  </script>
+</body>
+</html>
